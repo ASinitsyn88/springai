@@ -1,5 +1,6 @@
 package com.eazybytes.springai.config;
 
+import com.eazybytes.springai.advisor.TokenUsageAuditAdvisor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -25,10 +26,11 @@ public class ChatMemoryChatClientConfig {
     @Bean("chatMemoryChatClient")
     public ChatClient chatClient(ChatClient.Builder chatClientBuilder, ChatMemory chatMemory) {
         Advisor loggerAdvisor = new SimpleLoggerAdvisor();
+        Advisor tokenUsageAdvisor = new TokenUsageAuditAdvisor();
         // MessageChatMemoryAdvisor detects db automatically and stores chat messages in it. Otherwise, it uses in-memory impl
         Advisor memoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
         return chatClientBuilder
-                .defaultAdvisors(loggerAdvisor, memoryAdvisor)
+                .defaultAdvisors(loggerAdvisor, memoryAdvisor, tokenUsageAdvisor)
                 .build();
     }
 }

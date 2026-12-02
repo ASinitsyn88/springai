@@ -7,7 +7,9 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import static java.util.stream.Collectors.toList;
 
-@Component
+// This hardcoded data loader is commented out because we are using PDF based loader HRPolicyLoader
+// This class is just very simple example
+//@Component
 public class RandomDataLoader {
     private final VectorStore vectorStore;
 
