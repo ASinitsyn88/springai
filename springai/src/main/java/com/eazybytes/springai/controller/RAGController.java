@@ -26,10 +26,14 @@ public class RAGController {
     private Resource hrSystemTemplate;
 
     private final ChatClient chatClient;
+    private final ChatClient chatClient2;
     private final VectorStore vectorStore;
 
-    public RAGController(@Qualifier("chatMemoryChatClient") ChatClient chatClient, VectorStore vectorStore) {
+    public RAGController(@Qualifier("chatMemoryChatClient") ChatClient chatClient,
+                         @Qualifier("chatMemoryChatClient2") ChatClient chatClient2,
+                         VectorStore vectorStore) {
         this.chatClient = chatClient;
+        this.chatClient2 = chatClient2;
         this.vectorStore = vectorStore;
     }
 
@@ -51,6 +55,27 @@ public class RAGController {
         return ResponseEntity.ok(answer);
     }
 
+    /*
+    --- manual RAG approach ---
+    Here, you are responsible for retrieving documents,
+    preparing contextual information, and populating the prompt template
+
+     User question
+      ↓
+     VectorStore.similaritySearch()
+      ↓
+     Retrieve relevant document chunks
+      ↓
+     Combine chunks into similarContext
+      ↓
+     Load hrSystemPromptTemplate.st
+      ↓
+     Replace {documents} with similarContext
+      ↓
+     Create system message
+      ↓
+     Send system message + user message to LLM
+     */
     @GetMapping("/document/chat")
     public ResponseEntity<String> documentChat(@RequestHeader("username") String username,
                                                @RequestParam("message") String message) {
@@ -63,6 +88,47 @@ public class RAGController {
                 .prompt()
                 .system(promptSystemSpec ->
                         promptSystemSpec.text(hrSystemTemplate).param("documents", similarContext))
+                .advisors(a -> a.param(CONVERSATION_ID, username))
+                .user(message)
+                .call().content();
+        return ResponseEntity.ok(answer);
+    }
+
+    /*
+    --- advisor-based RAG approach ---
+    Here, you are NOT responsible for retrieving documents,
+    preparing contextual information, and populating the prompt template
+
+    chatClient2.prompt()
+      ↓
+    user(message)
+      ↓
+    call()
+      ↓
+    RetrievalAugmentationAdvisor
+      ↓
+    VectorStoreDocumentRetriever
+      ↓
+    VectorStore similarity search
+      ↓
+    Retrieve relevant document chunks (up to 3)
+      ↓
+    ContextualQueryAugmenter
+      ↓
+    Populate default template provided by Spring:
+        {context} = retrieved documents
+        {query}   = user question
+      ↓
+    Replace original user message with augmented message
+      ↓
+    Send request to LLM
+
+    Unlike the manual RAG approach hrSystemPromptTemplate.st is not used
+     */
+    @GetMapping("/document/chat2")
+    public ResponseEntity<String> documentChat2(@RequestHeader("username") String username, @RequestParam("message") String message) {
+        String answer = chatClient2
+                .prompt()
                 .advisors(a -> a.param(CONVERSATION_ID, username))
                 .user(message)
                 .call().content();
