@@ -27,14 +27,17 @@ public class RAGController {
 
     private final ChatClient chatClient;
     private final ChatClient chatClient2;
+    private final ChatClient webSearchchatClient;
     private final VectorStore vectorStore;
 
     public RAGController(@Qualifier("chatMemoryChatClient") ChatClient chatClient,
                          @Qualifier("chatMemoryChatClient2") ChatClient chatClient2,
+                         @Qualifier("webSearchRAGChatClient") ChatClient webSearchchatClient,
                          VectorStore vectorStore) {
         this.chatClient = chatClient;
         this.chatClient2 = chatClient2;
         this.vectorStore = vectorStore;
+        this.webSearchchatClient = webSearchchatClient;
     }
 
     @GetMapping("/random/chat")
@@ -129,6 +132,16 @@ public class RAGController {
     public ResponseEntity<String> documentChat2(@RequestHeader("username") String username, @RequestParam("message") String message) {
         String answer = chatClient2
                 .prompt()
+                .advisors(a -> a.param(CONVERSATION_ID, username))
+                .user(message)
+                .call().content();
+        return ResponseEntity.ok(answer);
+    }
+
+    @GetMapping("/web-search/chat")
+    public ResponseEntity<String> webSearchChat(@RequestHeader("username") String username,
+                                                @RequestParam("message") String message) {
+        String answer = webSearchchatClient.prompt()
                 .advisors(a -> a.param(CONVERSATION_ID, username))
                 .user(message)
                 .call().content();

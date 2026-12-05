@@ -1,6 +1,6 @@
 package com.eazybytes.springai.config;
 
-import com.eazybytes.springai.advisor.TokenUsageAuditAdvisor;
+import com.eazybytes.springai.advisors.TokenUsageAuditAdvisor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.openai.OpenAiChatOptions;

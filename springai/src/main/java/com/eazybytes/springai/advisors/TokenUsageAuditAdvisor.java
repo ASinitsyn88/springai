@@ -1,4 +1,4 @@
-package com.eazybytes.springai.advisor;
+package com.eazybytes.springai.advisors;
 
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
