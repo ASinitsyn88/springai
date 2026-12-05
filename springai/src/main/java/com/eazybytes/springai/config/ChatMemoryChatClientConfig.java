@@ -9,6 +9,7 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryRepository;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
+import org.springframework.ai.rag.preretrieval.query.transformation.TranslationQueryTransformer;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
@@ -26,14 +27,39 @@ public class ChatMemoryChatClientConfig {
                 .chatMemoryRepository(jdbcChatMemoryRepository).build();
     }
 
-    // 1. Advisor connects to a vector store that holds contextual information (for example, PDF for internal use)
-    // 2. Reads the information, breaking it down into chunks
+    /*
+    User Query
+    │
+    ▼
+    Pre-Retrieval Processing
+    └── Translate query into English
+    │
+    ▼
+    Retrieval
+    ├── Convert translated query into a vector embedding
+    ├── Perform semantic similarity search
+    └── Retrieve up to 3 relevant document chunks
+    │
+    ▼
+    Prompt Augmentation
+    └── Enrich original prompt with retrieved context
+    │
+    ▼
+    Response Generation
+    └── LLM generates a context-aware response
+     */
     @Bean
-    public RetrievalAugmentationAdvisor retrievalAugmentationAdvisor(VectorStore vectorStore) {
-        return RetrievalAugmentationAdvisor.builder().documentRetriever(VectorStoreDocumentRetriever.builder()
-                .vectorStore(vectorStore)
-                .topK(3)
-                .similarityThreshold(0.5).build())
+    public RetrievalAugmentationAdvisor retrievalAugmentationAdvisor(VectorStore vectorStore,
+                                                                     ChatClient.Builder chatClientBuilder) {
+        return RetrievalAugmentationAdvisor.builder()
+                // Pre-retrieval prompt processing (translating prompt to English)
+                .queryTransformers(TranslationQueryTransformer.builder()
+                        .chatClientBuilder(chatClientBuilder.clone())
+                        .targetLanguage("english").build())
+                .documentRetriever(VectorStoreDocumentRetriever.builder()
+                        .vectorStore(vectorStore)
+                        .topK(3)
+                        .similarityThreshold(0.5).build())
                 .build();
     }
 
