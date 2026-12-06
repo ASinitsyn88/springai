@@ -1,6 +1,7 @@
 package com.eazybytes.springai.config;
 
 import com.eazybytes.springai.advisors.TokenUsageAuditAdvisor;
+import com.eazybytes.springai.rag.PIIMaskingDocumentPostProcessor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -41,6 +42,12 @@ public class ChatMemoryChatClientConfig {
     └── Retrieve up to 3 relevant document chunks
     │
     ▼
+    Post-Retrieval Processing
+    └── Masking sensitive data
+    │
+    ▼
+    │
+    ▼
     Prompt Augmentation
     └── Enrich original prompt with retrieved context
     │
@@ -56,10 +63,13 @@ public class ChatMemoryChatClientConfig {
                 .queryTransformers(TranslationQueryTransformer.builder()
                         .chatClientBuilder(chatClientBuilder.clone())
                         .targetLanguage("english").build())
+                // Retrieval (fetch context information from vector database)
                 .documentRetriever(VectorStoreDocumentRetriever.builder()
                         .vectorStore(vectorStore)
                         .topK(3)
                         .similarityThreshold(0.5).build())
+                // Post-retrieval prompt processing (masking sensitive data)
+                .documentPostProcessors(PIIMaskingDocumentPostProcessor.builder())
                 .build();
     }
 
