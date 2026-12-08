@@ -2,6 +2,7 @@ package com.eazybytes.springai.config;
 
 import com.eazybytes.springai.advisors.TokenUsageAuditAdvisor;
 import com.eazybytes.springai.rag.PIIMaskingDocumentPostProcessor;
+import org.springframework.ai.chat.cache.semantic.SemanticCacheAdvisor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -87,7 +88,8 @@ public class ChatMemoryChatClientConfig {
     @Bean("chatMemoryChatClient2")
     public ChatClient chatClient2(ChatClient.Builder chatClientBuilder,
                                   ChatMemory chatMemory,
-                                  RetrievalAugmentationAdvisor  retrievalAugmentationAdvisor) {
+                                  RetrievalAugmentationAdvisor  retrievalAugmentationAdvisor,
+                                  SemanticCacheAdvisor semanticCacheAdvisor) {
         // Log input prompt / output
         Advisor loggerAdvisor = new SimpleLoggerAdvisor();
         // Log token consumption
@@ -95,7 +97,12 @@ public class ChatMemoryChatClientConfig {
         // MessageChatMemoryAdvisor detects db automatically and stores chat messages in it. Otherwise, it uses default in-memory impl
         Advisor memoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
         return chatClientBuilder
-                .defaultAdvisors(loggerAdvisor, memoryAdvisor, tokenUsageAdvisor, retrievalAugmentationAdvisor)
-                .build();
+                .defaultAdvisors(
+                        loggerAdvisor, // logs input prompt and output details
+                        memoryAdvisor, // keeps chat history
+                        tokenUsageAdvisor, // shows token consumption
+                        retrievalAugmentationAdvisor, // Pre-retrieval | Vector store retrieval | Post-retrieval
+                        semanticCacheAdvisor // cache questions and answers by meaning
+                ).build();
     }
 }
