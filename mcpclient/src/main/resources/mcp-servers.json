@@ -1,5 +1,12 @@
 {
   "mcpServers": {
+    "spring-ai-mcp": {
+      "command": "C:\\Program Files\\Java\\jdk-25.0.5.1\\bin\\java",
+      "args": [
+        "-jar",
+        "D:\\git\\springai\\mcpserverstdio\\target\\mcpserverstdio-0.0.1-SNAPSHOT.jar"
+      ]
+    },
     "filesystem": {
       "command": "cmd",
       "args": [
