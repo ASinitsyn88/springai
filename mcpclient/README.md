@@ -1,6 +1,6 @@
 ## MCP Inspector
 You can run the following command in CMD and investigate tools provided by MCP Server. Example:
-npx @modelcontextprotocol/inspector
+npx --yes @modelcontextprotocol/inspector@v1-latest
 
 ## MCP Servers configuration
 https://registry.modelcontextprotocol.io/
