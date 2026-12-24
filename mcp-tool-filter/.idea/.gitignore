@@ -8,3 +8,10 @@
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+/compiler.xml
+/encodings.xml
+/jarRepositories.xml
+/mcp-tool-filter.iml
+/misc.xml
+/modules.xml
+/vcs.xml
