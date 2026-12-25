@@ -7,8 +7,7 @@ import org.springframework.ai.mcp.McpConnectionInfo;
 import org.springframework.ai.mcp.McpToolFilter;
 import org.springframework.stereotype.Component;
 
-// This is global filter
-// It restrict the tool that will be exposed to the LLM
+// This is global filter. It restricts the tools that will be exposed to the LLM
 @Component
 public class McpServerToolFilter implements McpToolFilter {
     private static final Logger LOGGER = LoggerFactory.getLogger(McpServerToolFilter.class);

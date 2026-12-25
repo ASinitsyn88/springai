@@ -5,8 +5,8 @@ import org.springframework.ai.mcp.SyncMcpToolCallback;
 import org.springframework.ai.tool.ToolCallback;
 import java.util.List;
 
+// This is request-specific filter. It restricts the tools that will be exposed to particular controller method
 public class ToolUtil {
-
     /**
      * Keeps only the tools whose MCP server name and tool name match the given hints.
      * A null/blank hint means "match everything", same idea as the global
@@ -14,7 +14,6 @@ public class ToolUtil {
      */
     public static ToolCallback[] selectToolsFor(List<McpSyncClient> mcpClients, String serverName, String toolName) {
         return mcpClients.stream().flatMap(client -> client.listTools().tools().stream()
-                        // getServerInfo().name() is the same value the global filter reads
                         .filter(tool -> matches(client.getServerInfo().name(), serverName) && matches(tool.name(), toolName))
                         .map(tool -> (ToolCallback) SyncMcpToolCallback.builder()
                                 .mcpClient(client)
